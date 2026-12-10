@@ -6,6 +6,23 @@ class MariadbExtractor(JdbcExtractor, variant='mariadb'):
     driver_name = 'mariadb'
     driver_jdbc = 'org.mariadb.jdbc.Driver'
 
+    def _tz_schema_clause(self, table):
+        name = table.name.strip()
+        if '.' in name:
+            schema_part, _, table_part = name.rpartition('.')
+            return (
+                f'table_schema = {self._quote_literal(schema_part)} '
+                f'AND table_name = {self._quote_literal(table_part)}'
+            )
+        return (
+            f'table_schema = DATABASE() '
+            f'AND table_name = {self._quote_literal(name)}'
+        )
+
+    def _tz_type_aware(self, data_type):
+        # MySQL/MariaDB TIMESTAMP stores a UTC instant; DATETIME is naive.
+        return str(data_type).strip().lower() == 'timestamp'
+
     def build_jdbc_url(self):
         return (
             f'jdbc:{self.driver_name}://{self.host}:{self.port}/{self.database}'
