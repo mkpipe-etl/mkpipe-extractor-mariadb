@@ -31,6 +31,10 @@ jobs:
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
           git add setup.py
+          if git diff --cached --quiet; then
+            echo "setup.py already at $VERSION"
+            exit 0
+          fi
           git commit -m "Update version to $VERSION"
           git push origin HEAD:main
         env:
